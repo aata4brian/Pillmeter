@@ -1,0 +1,23 @@
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\renewcommand{\rmdefault}{ptm}
+\definecolor{alurInk}{HTML}{26333A}
+\definecolor{alurLine}{HTML}{49585F}
+\definecolor{alurGray}{HTML}{F1F3F3}
+\definecolor{alurBlue}{HTML}{E8EFF2}
+\tikzset{
+  flow/.style={draw=alurInk, text=alurInk, fill=white, line width=.52pt,
+    font=\rmfamily\fontsize{10.4}{11.7}\selectfont, align=center,
+    inner xsep=4pt, inner ysep=3.4pt},
+  process/.style={flow, rectangle, rounded corners=.6pt},
+  gate/.style={flow, diamond, aspect=2.75, text width=1.45cm,
+    inner xsep=2.5pt, inner ysep=1pt},
+  terminal/.style={flow, rounded corners=9pt, fill=alurBlue, minimum height=6.5mm},
+  issue/.style={process, dashed, fill=alurGray},
+  arrow/.style={draw=alurLine, line width=.58pt, -{Stealth[length=2.15mm,width=1.45mm]}},
+  pathline/.style={draw=alurLine, line width=.58pt},
+  context/.style={text=alurInk, font=\rmfamily\fontsize{9.1}{10.1}\selectfont,
+    align=center, inner sep=1.8pt, fill=white},
+  panelname/.style={text=alurInk, font=\rmfamily\bfseries\fontsize{13.4}{15}\selectfont,
+    anchor=west, inner sep=0pt}
+}

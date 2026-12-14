@@ -1,0 +1,66 @@
+\documentclass[tikz,border=4pt]{standalone}
+\input{format}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[panelname] at (-8.3,.72) {A. Pemeriksaan foto dan pembentukan masker};
+  \draw[alurLine,line width=.35pt] (-8.3,.40) -- (8.3,.40);
+  \node[terminal,minimum width=3.5cm] (photo) at (-3.0,-.17) {Foto masukan};
+  \node[process,minimum width=5.2cm] (marker) at (-3.0,-.96)
+    {Cari ID ArUco pada empat sudut alas};
+  \node[gate,aspect=2.25,text width=1.92cm] (three) at (-3.0,-2.35) {Minimal tiga\\ID unik?};
+  \node[process,minimum width=5.2cm] (ransac) at (-3.0,-3.86)
+    {Estimasi homografi dengan RANSAC};
+  \node[gate,aspect=2.25,text width=1.86cm] (error) at (-3.0,-5.11) {Galat sudut\\lolos?};
+  \node[process,minimum width=5.2cm] (rect) at (-3.0,-7.44)
+    {Periksa profil alas 25 mm, ratakan\\perspektif, dan potong wilayah obat};
+  \node[process,minimum width=5.2cm] (lab) at (-3.0,-8.54)
+    {Hitung selisih warna Lab terhadap alas\\dan bentuk masker empat jenis};
+  \node[issue,minimum width=3.4cm] (fail) at (4.55,-2.35)
+    {Tampilkan pesan\\foto atau alas perlu diperiksa};
+  \node[process,minimum width=3.8cm] (retry) at (4.55,-5.11)
+    {Jika empat penanda layak,\\uji estimasi dari semua sudut};
+  \node[gate,aspect=2.3,text width=1.70cm] (retryerror) at (4.55,-6.55)
+    {Estimasi\\lolos?};
+
+  \draw[arrow] (photo) -- (marker);
+  \draw[arrow] (marker) -- (three);
+  \draw[arrow] (three) -- node[context,above]{Tidak} (fail);
+  \draw[arrow] (three) -- node[context,right]{Ya} (ransac);
+  \draw[arrow] (ransac) -- (error);
+  \draw[arrow] (error) -- node[context,above]{Tidak} (retry);
+  \draw[arrow] (retry) -- (retryerror);
+  \draw[arrow] (retryerror.east) -- node[context,above]{Tidak} (8.08,-6.55) |- (fail.east);
+  \draw[arrow] (error) -- node[context,left,near start]{Ya} (rect);
+  \draw[arrow] (retryerror.south) -- node[context,right,near start]{Ya} (4.55,-7.44) -- (rect.east);
+  \draw[arrow] (rect) -- (lab);
+
+  \node[panelname] at (-8.3,-9.68) {B. Penghitungan dari masker warna};
+  \draw[alurLine,line width=.35pt] (-8.3,-10.00) -- (8.3,-10.00);
+  \node[terminal,minimum width=5cm] (input) at (0,-10.62) {Masker empat jenis obat};
+  \node[process,text width=4.5cm] (pink) at (-5.80,-11.91)
+    {\textbf{Kapsul merah muda}\\Estimasi dari luas ujung};
+  \node[process,text width=4.5cm] (orange) at (0,-11.91)
+    {\textbf{Tablet jingga}\\Deteksi lingkaran};
+  \node[process,text width=4.5cm] (green) at (5.80,-11.91)
+    {\textbf{Tablet dan kapsul hijau}\\Saring kandidat lingkaran};
+  \node[process,text width=4.5cm,minimum height=1.12cm] (pink2) at (-5.80,-13.46)
+    {Pakai pemisahan \emph{watershed} jika puncak stabil dan luas tiap bagian layak};
+  \node[process,text width=4.5cm,minimum height=1.12cm] (orange2) at (0,-13.46)
+    {Periksa komponen jingga padat yang tersisa dan hindari hitung ganda};
+  \node[process,text width=4.5cm,minimum height=1.12cm] (green2) at (5.80,-13.46)
+    {Pulihkan tablet yang terlewat, lalu hitung kapsul dari daerah hijau tersisa};
+  \node[terminal,minimum width=5.5cm] (output) at (0,-15.03)
+    {Jumlah per jenis, total, dan anotasi};
+  \coordinate (split) at (0,-11.14);
+  \draw[arrow] (input) -- (orange);
+  \draw[arrow] (split) -| (pink);
+  \draw[arrow] (split) -| (green);
+  \draw[arrow] (pink) -- (pink2);
+  \draw[arrow] (orange) -- (orange2);
+  \draw[arrow] (green) -- (green2);
+  \coordinate (merge) at (0,-14.30);
+  \draw[pathline] (pink2) |- (merge);
+  \draw[pathline] (green2) |- (merge);
+  \draw[arrow] (orange2) -- (output);
+\end{tikzpicture}
+\end{document}

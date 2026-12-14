@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PillMeter</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #1b2a2a;
+      background: #f4f6f4;
+      --green: #1c6153;
+      --line: #d9e2dd;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 54rem); margin: 2.5rem auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: .8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 { font-size: clamp(2.1rem, 5vw, 3rem); letter-spacing: -.035em; }
+    h1, h2, p, figure { margin: 0; }
+    header p { margin-top: .3rem; color: #465550; }
+    a { color: var(--green); text-underline-offset: .2em; }
+
+    section {
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: white;
+      padding: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    form { display: grid; gap: .85rem; }
+    label, h2 { font-size: 1.05rem; font-weight: 650; }
+    input { max-width: 100%; font: inherit; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+    button {
+      min-height: 2.55rem;
+      padding: .5rem .9rem;
+      border: 1px solid var(--green);
+      border-radius: .35rem;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button.secondary { background: white; color: var(--green); }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 2px solid #176b99; outline-offset: 3px; }
+    #status { min-height: 1.4rem; color: #475650; }
+    #status.galat { color: #a02e24; }
+
+    dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(8.1rem, 1fr));
+      gap: .6rem;
+      margin: .85rem 0;
+    }
+
+    dl > div {
+      padding: .65rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: .35rem;
+    }
+
+    dt { font-size: .85rem; }
+    dd { margin: .15rem 0 0; font-weight: 650; font-size: 1.65rem; }
+    .total { background: #e9f3ed; }
+    img { width: 100%; height: auto; display: block; border-radius: .35rem; }
+    figcaption { margin-top: .5rem; color: #475650; font-size: .9rem; }
+
+    @media (max-width: 34rem) {
+      main { margin: 1.5rem auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>PillMeter</h1>
+        <p>Hitung empat jenis tablet dan kapsul dari satu foto.</p>
+      </div>
+      <a href="/assets/alas-aruco-25mm.pdf">Unduh alas ArUco A4</a>
+    </header>
+
+    <section aria-label="Masukan foto">
+      <form id="form-foto">
+        <label for="foto">Foto obat pada alas</label>
+        <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="actions">
+          <button id="hitung" type="submit">Hitung obat</button>
+          <button id="contoh" class="secondary" type="button">Pakai foto contoh</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="hasil" aria-labelledby="judul-hasil" hidden>
+      <h2 id="judul-hasil">Hasil hitung</h2>
+      <dl>
+        <div><dt>A · Kapsul merah muda</dt><dd id="jumlah-A">0</dd></div>
+        <div><dt>B · Tablet hijau</dt><dd id="jumlah-B">0</dd></div>
+        <div><dt>C · Tablet jingga</dt><dd id="jumlah-C">0</dd></div>
+        <div><dt>D · Kapsul hijau</dt><dd id="jumlah-D">0</dd></div>
+        <div class="total"><dt>Total</dt><dd id="jumlah-total">0</dd></div>
+      </dl>
+      <figure>
+        <img id="anotasi" alt="Foto obat dengan garis dan label hasil deteksi">
+        <figcaption id="catatan-hasil"></figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector('#form-foto');
+    const foto = document.querySelector('#foto');
+    const hitung = document.querySelector('#hitung');
+    const contoh = document.querySelector('#contoh');
+    const status = document.querySelector('#status');
+    const hasil = document.querySelector('#hasil');
+
+    foto.addEventListener('change', () => {
+      hasil.hidden = true;
+      beriPesan('');
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!foto.files.length) {
+        beriPesan('Pilih foto terlebih dahulu.', true);
+        foto.focus();
+        return;
+      }
+      prosesFoto(() => foto.files[0]);
+    });
+
+    contoh.addEventListener('click', () => {
+      foto.value = '';
+      prosesFoto(async () => {
+        const unduhan = await fetch('/assets/contoh.jpg');
+        if (!unduhan.ok) throw new Error('Foto contoh gagal dimuat.');
+        return new File([await unduhan.blob()], 'contoh.jpg', { type: 'image/jpeg' });
+      });
+    });
+
+    function beriPesan(pesan, galat = false) {
+      status.textContent = pesan;
+      status.classList.toggle('galat', galat);
+    }
+
+    async function prosesFoto(ambilFoto) {
+      hasil.hidden = true;
+      foto.disabled = hitung.disabled = contoh.disabled = true;
+      beriPesan('Sedang menghitung foto…');
+
+      try {
+        const file = await ambilFoto();
+        const data = new FormData();
+        data.append('file', file);
+
+        const respons = await fetch('/api/uji-foto', { method: 'POST', body: data });
+        const hasilFoto = await respons.json();
+        if (!respons.ok) {
+          const pesan = typeof hasilFoto.detail === 'string'
+            ? hasilFoto.detail
+            : 'Foto gagal diproses.';
+          throw new Error(pesan);
+        }
+
+        for (const [kode, jumlah] of Object.entries(hasilFoto.counts)) {
+          document.querySelector('#jumlah-' + kode).textContent = jumlah;
+        }
+        document.querySelector('#jumlah-total').textContent = hasilFoto.total;
+        document.querySelector('#anotasi').src = 'data:image/jpeg;base64,' + hasilFoto.overlay_jpeg;
+        document.querySelector('#catatan-hasil').textContent = hasilFoto.review_regions
+          ? 'Tanda * menunjukkan bagian foto yang perlu dicek ulang.'
+          : 'Garis berwarna menunjukkan posisi objek yang terdeteksi.';
+        beriPesan(file.name + ' · ' + hasilFoto.markers + ' penanda terbaca');
+        hasil.hidden = false;
+      } catch (error) {
+        beriPesan(error.message, true);
+      } finally {
+        foto.disabled = hitung.disabled = contoh.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
