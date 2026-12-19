@@ -1,25 +1,37 @@
+// Tata letak tetap; render dengan neato -n2 -Tpdf.
 digraph HitungDetail {
- graph [rankdir=TB, bgcolor="white", nodesep=.36,ranksep=.3,splines=polyline,margin=.04]
- node [fontname="DejaVu Sans",fontsize=10,shape=box,margin=".13,.08",color="#38474d",penwidth=.8]
- edge [fontname="DejaVu Sans",fontsize=9,arrowsize=.65,color="#38474d"]
- start [shape=oval,label="Start"]
- input [shape=parallelogram,label="ROI dan masker warna"]
- a [label="Estimasi jumlah ujung kapsul\nmerah muda dari luas"]
- joined [shape=diamond,label="Komponen\ngabungan?"]
- dist [label="Distance transform dan\npemisahan watershed"]
- passed [shape=diamond,label="Pusat dan luas hasil\npemisahan wajar?"]
- base [label="Gunakan estimasi luas"]
- separated [label="Gunakan hasil pemisahan"]
- c [label="Hough Circle tablet jingga;\ncek komponen tersisa"]
- b [label="Hough Circle untuk tablet hijau;\ncek interior dan cincin tepi"]
- d [label="Estimasi kapsul hijau\ndari luas masker tersisa"]
- finish [label="Rekap empat jenis dan tandai\nwilayah yang perlu ditinjau"]
- out [shape=parallelogram,label="Jumlah per jenis dan anotasi"]
- end [shape=oval,label="End"]
- {rank=same;joined;base}
- {rank=same;passed;separated}
- start->input->a->joined
- joined->base[label="Tidak"];joined->dist[label="Ya"];dist->passed
- passed->separated[label="Ya"];passed->base[label="Tidak",constraint=false]
- base->c;separated->c;c->b->d->finish->out->end
+  graph [layout=neato, overlap=true, splines=true, bgcolor=white, pad=0.07, margin=0, outputorder=edgesfirst];
+  node [fontname="DejaVu Sans", fontsize=11, fixedsize=true, shape=box, color="#263238", fontcolor="#202629", penwidth=0.9, margin=0];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#263238", fontcolor="#202629", penwidth=0.9, arrowsize=0.72];
+  start [shape=oval, label="Start", width=1.083333, height=0.347222, pos="136,-16!"];
+  input [shape=polygon, sides=4, skew=0.12, label="ROI dan masker warna", width=3.027778, height=0.444444, pos="136,-59!"];
+  a [shape=box, label="Estimasi jumlah ujung kapsul\nmerah muda dari luas", width=3.000000, height=0.472222, pos="136,-106!"];
+  joined [shape=diamond, label="Komponen\ngabungan?", width=2.194444, height=0.694444, pos="136,-161!"];
+  dist [shape=box, label="Distance transform dan\npemisahan watershed", width=3.000000, height=0.472222, pos="136,-216!"];
+  passed [shape=diamond, label="Pusat dan luas hasil\npemisahan wajar?", width=2.527778, height=0.833333, pos="136,-275!"];
+  base [shape=box, label="Gunakan estimasi luas", width=2.333333, height=0.472222, pos="352,-275!"];
+  separated [shape=box, label="Gunakan hasil pemisahan", width=3.000000, height=0.472222, pos="136,-334!"];
+  join [shape=point, style=filled, fillcolor="#263238", label="", width=0.041667, height=0.041667, pos="136,-369!"];
+  c [shape=box, label="Hough Circle tablet jingga;\ncek komponen tersisa", width=3.000000, height=0.472222, pos="136,-405!"];
+  b [shape=box, label="Hough Circle tablet hijau;\ncek interior dan cincin tepi", width=3.000000, height=0.472222, pos="136,-454!"];
+  d [shape=box, label="Estimasi kapsul hijau\ndari luas masker tersisa", width=3.000000, height=0.472222, pos="136,-503!"];
+  finish [shape=box, label="Rekap empat jenis dan tandai\nwilayah yang perlu ditinjau", width=3.000000, height=0.472222, pos="136,-552!"];
+  out [shape=polygon, sides=4, skew=0.12, label="Jumlah per jenis dan anotasi", width=3.027778, height=0.500000, pos="136,-601!"];
+  end [shape=oval, label="End", width=1.083333, height=0.347222, pos="136,-644!"];
+  start -> input [pos="e,136.000,-43.000 136.000,-28.500 136.000,-31.333 136.000,-34.167 136.000,-37.000"];
+  input -> a [pos="e,136.000,-89.000 136.000,-75.000 136.000,-77.667 136.000,-80.333 136.000,-83.000"];
+  a -> joined [pos="e,136.000,-136.000 136.000,-123.000 136.000,-125.333 136.000,-127.667 136.000,-130.000"];
+  joined -> base [pos="e,352.000,-258.000 215.000,-161.000 260.667,-161.000 306.333,-161.000 352.000,-161.000 352.000,-191.333 352.000,-221.667 352.000,-252.000", label="Tidak", lp="274.000,-151.000"];
+  joined -> dist [pos="e,136.000,-199.000 136.000,-186.000 136.000,-188.333 136.000,-190.667 136.000,-193.000", label="Ya", lp="151.000,-192.000"];
+  dist -> passed [pos="e,136.000,-245.000 136.000,-233.000 136.000,-235.000 136.000,-237.000 136.000,-239.000"];
+  passed -> base [pos="e,268.000,-275.000 227.000,-275.000 238.667,-275.000 250.333,-275.000 262.000,-275.000", label="Tidak", lp="247.000,-265.000"];
+  passed -> separated [pos="e,136.000,-317.000 136.000,-305.000 136.000,-307.000 136.000,-309.000 136.000,-311.000", label="Ya", lp="151.000,-310.000"];
+  separated -> join [pos="136.000,-351.000 136.000,-356.500 136.000,-362.000 136.000,-367.500", arrowhead=none];
+  base -> join [pos="352.000,-292.000 352.000,-317.667 352.000,-343.333 352.000,-369.000 280.500,-369.000 209.000,-369.000 137.500,-369.000", arrowhead=none];
+  join -> c [pos="e,136.000,-388.000 136.000,-370.500 136.000,-374.333 136.000,-378.167 136.000,-382.000"];
+  c -> b [pos="e,136.000,-437.000 136.000,-422.000 136.000,-425.000 136.000,-428.000 136.000,-431.000"];
+  b -> d [pos="e,136.000,-486.000 136.000,-471.000 136.000,-474.000 136.000,-477.000 136.000,-480.000"];
+  d -> finish [pos="e,136.000,-535.000 136.000,-520.000 136.000,-523.000 136.000,-526.000 136.000,-529.000"];
+  finish -> out [pos="e,136.000,-583.000 136.000,-569.000 136.000,-571.667 136.000,-574.333 136.000,-577.000"];
+  out -> end [pos="e,136.000,-631.500 136.000,-619.000 136.000,-621.167 136.000,-623.333 136.000,-625.500"];
 }

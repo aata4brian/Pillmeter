@@ -1,27 +1,39 @@
+// Tata letak tetap; render dengan neato -n2 -Tpdf.
 digraph Geometri {
- graph [rankdir=TB, bgcolor="white", nodesep=.4,ranksep=.3, splines=polyline, margin=.04]
- node [fontname="DejaVu Sans",fontsize=10,shape=box,margin=".13,.08",color="#38474d",penwidth=.8]
- edge [fontname="DejaVu Sans",fontsize=9,arrowsize=.65,color="#38474d"]
- start [shape=oval,label="Start"]
- input [shape=parallelogram,label="Foto obat pada alas A4"]
- decode [label="Baca foto, koreksi orientasi,\ndeteksi marker"]
- n [shape=diamond,label="Minimal 3 marker\nprofil A4 25 mm?"]
- h [label="Estimasi homografi RANSAC"]
- check [shape=diamond,label="RMS ≤ 0,8 mm dan\ngalat titik ≤ 1,5 mm?"]
- four [shape=diamond,label="Empat marker dan\nsusunan cembung?"]
- direct [label="Estimasi langsung\ndari semua sudut"]
- check2 [shape=diamond,label="Ambang galat\nterpenuhi?"]
- failure [shape=parallelogram,label="Pesan galat"]
- roi [label="Transformasi dan normalisasi,\npotong ROI"]
- out [shape=parallelogram,label="ROI 464 × 784 piksel"]
- end [shape=oval,label="End"]
- {rank=same;n;failure}
- {rank=same;check;four}
- {rank=same;roi;check2}
- start->input->decode->n
- n->h[label="Ya"]; n->failure[label="Tidak"];failure->input[constraint=false]
- h->check
- check->roi[label="Ya"];check->four[label="Tidak"];four->failure[label="Tidak",constraint=false]
- four->direct[label="Ya"];direct->check2;check2->roi[label="Ya"];check2->failure[label="Tidak",constraint=false]
- roi->out->end
+  graph [layout=neato, overlap=true, splines=true, bgcolor=white, pad=0.07, margin=0, outputorder=edgesfirst];
+  node [fontname="DejaVu Sans", fontsize=11, fixedsize=true, shape=box, color="#263238", fontcolor="#202629", penwidth=0.9, margin=0];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#263238", fontcolor="#202629", penwidth=0.9, arrowsize=0.72];
+  start [shape=oval, label="Start", width=1.083333, height=0.347222, pos="128,-16!"];
+  input [shape=polygon, sides=4, skew=0.12, label="Foto obat pada alas A4", width=3.027778, height=0.444444, pos="128,-59!"];
+  decode [shape=box, label="Baca foto, koreksi orientasi,\ndeteksi marker", width=3.000000, height=0.472222, pos="128,-106!"];
+  n [shape=diamond, label="Minimal 3 marker\nprofil A4 25 mm?", width=2.416667, height=0.805556, pos="128,-163!"];
+  failure [shape=polygon, sides=4, skew=0.12, label="Pesan galat:\nfoto perlu diambil ulang", width=2.305556, height=0.555556, pos="350,-163!"];
+  h [shape=box, label="Estimasi homografi RANSAC", width=3.000000, height=0.472222, pos="128,-222!"];
+  check [shape=diamond, label="RMS ≤ 0,8 mm dan\ngalat titik ≤ 1,5 mm?", width=2.555556, height=0.861111, pos="128,-282!"];
+  four [shape=diamond, label="Empat marker dan\nsusunan cembung?", width=2.416667, height=0.805556, pos="350,-282!"];
+  direct [shape=box, label="Estimasi langsung\ndari semua sudut", width=2.166667, height=0.472222, pos="350,-341!"];
+  check2 [shape=diamond, label="Ambang galat\nterpenuhi?", width=2.277778, height=0.777778, pos="350,-398!"];
+  return [shape=point, style=filled, fillcolor="#263238", label="", width=0.041667, height=0.041667, pos="470,-282!"];
+  ok [shape=point, style=filled, fillcolor="#263238", label="", width=0.041667, height=0.041667, pos="128,-398!"];
+  roi [shape=box, label="Transformasi dan normalisasi,\npotong ROI", width=3.000000, height=0.472222, pos="128,-449!"];
+  out [shape=polygon, sides=4, skew=0.12, label="ROI 464 × 784 piksel", width=3.027778, height=0.444444, pos="128,-497!"];
+  end [shape=oval, label="End", width=1.083333, height=0.347222, pos="128,-540!"];
+  start -> input [pos="e,128.000,-43.000 128.000,-28.500 128.000,-31.333 128.000,-34.167 128.000,-37.000"];
+  input -> decode [pos="e,128.000,-89.000 128.000,-75.000 128.000,-77.667 128.000,-80.333 128.000,-83.000"];
+  decode -> n [pos="e,128.000,-134.000 128.000,-123.000 128.000,-124.667 128.000,-126.333 128.000,-128.000"];
+  n -> failure [pos="e,271.648,-163.000 215.000,-163.000 231.883,-163.000 248.765,-163.000 265.648,-163.000", label="Tidak", lp="239.000,-153.000"];
+  failure -> input [pos="e,230.896,-59.000 350.000,-143.000 350.000,-115.000 350.000,-87.000 350.000,-59.000 312.299,-59.000 274.597,-59.000 236.896,-59.000"];
+  n -> h [pos="e,128.000,-205.000 128.000,-192.000 128.000,-194.333 128.000,-196.667 128.000,-199.000", label="Ya", lp="143.000,-198.000"];
+  h -> check [pos="e,128.000,-251.000 128.000,-239.000 128.000,-241.000 128.000,-243.000 128.000,-245.000"];
+  check -> four [pos="e,263.000,-282.000 220.000,-282.000 232.333,-282.000 244.667,-282.000 257.000,-282.000", label="Tidak", lp="242.000,-272.000"];
+  check -> ok [pos="128.000,-313.000 128.000,-340.833 128.000,-368.667 128.000,-396.500", arrowhead=none, label="Ya", lp="143.000,-337.000"];
+  four -> direct [pos="e,350.000,-324.000 350.000,-311.000 350.000,-313.333 350.000,-315.667 350.000,-318.000", label="Ya", lp="365.000,-317.000"];
+  four -> return [pos="437.000,-282.000 447.500,-282.000 458.000,-282.000 468.500,-282.000", arrowhead=none, label="Tidak", lp="448.000,-271.000"];
+  direct -> check2 [pos="e,350.000,-370.000 350.000,-358.000 350.000,-360.000 350.000,-362.000 350.000,-364.000"];
+  check2 -> return [pos="432.000,-398.000 444.667,-398.000 457.333,-398.000 470.000,-398.000 470.000,-359.833 470.000,-321.667 470.000,-283.500", arrowhead=none, label="Tidak", lp="447.000,-387.000"];
+  return -> failure [pos="e,428.352,-163.000 470.000,-280.500 470.000,-241.333 470.000,-202.167 470.000,-163.000 458.117,-163.000 446.235,-163.000 434.352,-163.000"];
+  check2 -> ok [pos="268.000,-398.000 221.833,-398.000 175.667,-398.000 129.500,-398.000", arrowhead=none, label="Ya", lp="220.000,-388.000"];
+  ok -> roi [pos="e,128.000,-432.000 128.000,-399.500 128.000,-408.333 128.000,-417.167 128.000,-426.000"];
+  roi -> out [pos="e,128.000,-481.000 128.000,-466.000 128.000,-469.000 128.000,-472.000 128.000,-475.000"];
+  out -> end [pos="e,128.000,-527.500 128.000,-513.000 128.000,-515.833 128.000,-518.667 128.000,-521.500"];
 }
