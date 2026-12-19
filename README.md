@@ -26,6 +26,10 @@ python -m uvicorn app.main:app
 
 Buka [PillMeter](http://127.0.0.1:8000/), lalu klik **Pakai foto contoh** atau pilih foto JPG, PNG, atau WebP. Untuk mengambil foto baru, cetak alas A4 pada ukuran **100%**. Sisi kotak penanda harus berukuran **25 mm**. Letakkan obat di tengah alas dan pastikan penandanya terlihat. Tanda `*` pada hasil menunjukkan bagian foto yang perlu dicek ulang.
 
+## Video demonstrasi
+
+[Video demonstrasi PillMeter](https://youtube.com/shorts/zHNMshYQKcE) memperlihatkan penggunaan kamera langsung dengan alas cetak dan penyangga. Versi aplikasi dalam repositori ini adalah versi penghitungan dari foto; hasil uji berikut tidak mengukur ketepatan kamera langsung.
+
 ## Hasil pengujian
 
 | Masukan | Metode awal | Metode akhir |
@@ -45,6 +49,7 @@ Skrip membaca foto dari `data/foto`. Jika folder lokal itu masih kosong, salin 1
 python -m evaluasi.jalankan --uji hitung --asli-saja
 python -m evaluasi.jalankan --uji hitung
 python -m evaluasi.jalankan --uji geometri
+python -m evaluasi.analisis_galat
 ```
 
-Perintah pertama memeriksa foto asli. Perintah kedua mengulang penghitungan pada 1.189 kondisi. Perintah ketiga membandingkan geometri pada 665 kondisi dengan penghitung awal yang sama.
+Perintah pertama memeriksa foto asli. Perintah kedua mengulang penghitungan pada 1.189 kondisi. Perintah ketiga membandingkan geometri pada 665 kondisi dengan penghitung awal yang sama. Perintah terakhir menghitung kembali galat jumlah dan FP/FN pada tingkat kehadiran jenis dari rekap CSV.
