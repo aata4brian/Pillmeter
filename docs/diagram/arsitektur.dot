@@ -1,0 +1,26 @@
+digraph PillMeter {
+  graph [rankdir=TB, bgcolor="white", nodesep=.35, ranksep=.26, margin=.04, splines=polyline]
+  node [fontname="DejaVu Sans", fontsize=10, color="#38474d", fontcolor="#20292b", shape=box, margin=".15,.09", penwidth=.8]
+  edge [fontname="DejaVu Sans", fontsize=9, color="#38474d", arrowsize=.65, penwidth=.85]
+  start [shape=oval,label="Start"]
+  input [shape=parallelogram,label="Foto atau frame kamera"]
+  web [label="Antarmuka web\nPilih mode dan kirim citra"]
+  api [label="FastAPI\nValidasi berkas dan analisis citra"]
+  valid [shape=diamond,label="Citra dan\ngeometri valid?"]
+  fail [shape=parallelogram,label="Status galat"]
+  count [label="Koreksi perspektif, segmentasi,\nklasifikasi, dan penghitungan"]
+  output [shape=parallelogram,label="Tampilan hitungan, anotasi, dan status"]
+  save [shape=diamond,label="Simpan\nsesi?"]
+  db [shape=cylinder,label="SQLite dan\nberkas citra"]
+  end [shape=oval,label="End"]
+  {rank=same; valid; fail}
+  {rank=same; save; db}
+  start -> input -> web -> api -> valid
+  valid -> count [label="Ya"]
+  valid -> fail [label="Tidak"]
+  fail -> input [constraint=false]
+  count -> output -> save
+  save -> db [label="Ya"]
+  save -> end [label="Tidak"]
+  db -> end
+}

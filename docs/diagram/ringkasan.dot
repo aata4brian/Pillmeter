@@ -1,0 +1,23 @@
+digraph Hitung {
+  graph [rankdir=TB,bgcolor="white",nodesep=.36,ranksep=.28,margin=.04,splines=polyline]
+  node [fontname="DejaVu Sans",fontsize=10,shape=box,margin=".14,.08",color="#38474d",penwidth=.8]
+  edge [fontname="DejaVu Sans",fontsize=9,color="#38474d",arrowsize=.65,penwidth=.85]
+  start [shape=oval,label="Start"]
+  foto [shape=parallelogram,label="Foto obat pada alas A4"]
+  geometri [label="Deteksi ArUco dan estimasi homografi"]
+  sah [shape=diamond,label="Geometri\nditerima?"]
+  galat [shape=parallelogram,label="Pesan galat:\nfoto perlu diambil ulang"]
+  roi [label="Ratakan bidang dan potong ROI"]
+  mask [label="Ekstraksi warna Lab dan morfologi"]
+  a [label="Hitung kapsul merah muda\n(luas dan watershed)"]
+  c [label="Hitung tablet jingga\n(lingkaran dan komponen)"]
+  bd [label="Hitung tablet hijau, kemudian\nkapsul hijau dari masker tersisa"]
+  out [shape=parallelogram,label="Jumlah per jenis, jumlah total,\ndan gambar beranotasi"]
+  end [shape=oval,label="End"]
+  {rank=same; sah; galat}
+  start -> foto -> geometri -> sah
+  sah -> galat [label="Tidak"]
+  galat -> foto [constraint=false,minlen=2]
+  sah -> roi [label="Ya"]
+  roi -> mask -> a -> c -> bd -> out -> end
+}

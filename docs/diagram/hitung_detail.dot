@@ -1,0 +1,25 @@
+digraph HitungDetail {
+ graph [rankdir=TB, bgcolor="white", nodesep=.36,ranksep=.3,splines=polyline,margin=.04]
+ node [fontname="DejaVu Sans",fontsize=10,shape=box,margin=".13,.08",color="#38474d",penwidth=.8]
+ edge [fontname="DejaVu Sans",fontsize=9,arrowsize=.65,color="#38474d"]
+ start [shape=oval,label="Start"]
+ input [shape=parallelogram,label="ROI dan masker warna"]
+ a [label="Estimasi jumlah ujung kapsul\nmerah muda dari luas"]
+ joined [shape=diamond,label="Komponen\ngabungan?"]
+ dist [label="Distance transform dan\npemisahan watershed"]
+ passed [shape=diamond,label="Pusat dan luas hasil\npemisahan wajar?"]
+ base [label="Gunakan estimasi luas"]
+ separated [label="Gunakan hasil pemisahan"]
+ c [label="Hough Circle tablet jingga;\ncek komponen tersisa"]
+ b [label="Hough Circle untuk tablet hijau;\ncek interior dan cincin tepi"]
+ d [label="Estimasi kapsul hijau\ndari luas masker tersisa"]
+ finish [label="Rekap empat jenis dan tandai\nwilayah yang perlu ditinjau"]
+ out [shape=parallelogram,label="Jumlah per jenis dan anotasi"]
+ end [shape=oval,label="End"]
+ {rank=same;joined;base}
+ {rank=same;passed;separated}
+ start->input->a->joined
+ joined->base[label="Tidak"];joined->dist[label="Ya"];dist->passed
+ passed->separated[label="Ya"];passed->base[label="Tidak",constraint=false]
+ base->c;separated->c;c->b->d->finish->out->end
+}

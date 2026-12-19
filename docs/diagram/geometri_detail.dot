@@ -1,0 +1,27 @@
+digraph Geometri {
+ graph [rankdir=TB, bgcolor="white", nodesep=.4,ranksep=.3, splines=polyline, margin=.04]
+ node [fontname="DejaVu Sans",fontsize=10,shape=box,margin=".13,.08",color="#38474d",penwidth=.8]
+ edge [fontname="DejaVu Sans",fontsize=9,arrowsize=.65,color="#38474d"]
+ start [shape=oval,label="Start"]
+ input [shape=parallelogram,label="Foto obat pada alas A4"]
+ decode [label="Baca foto, koreksi orientasi,\ndeteksi marker"]
+ n [shape=diamond,label="Minimal 3 marker\nprofil A4 25 mm?"]
+ h [label="Estimasi homografi RANSAC"]
+ check [shape=diamond,label="RMS ≤ 0,8 mm dan\ngalat titik ≤ 1,5 mm?"]
+ four [shape=diamond,label="Empat marker dan\nsusunan cembung?"]
+ direct [label="Estimasi langsung\ndari semua sudut"]
+ check2 [shape=diamond,label="Ambang galat\nterpenuhi?"]
+ failure [shape=parallelogram,label="Pesan galat"]
+ roi [label="Transformasi dan normalisasi,\npotong ROI"]
+ out [shape=parallelogram,label="ROI 464 × 784 piksel"]
+ end [shape=oval,label="End"]
+ {rank=same;n;failure}
+ {rank=same;check;four}
+ {rank=same;roi;check2}
+ start->input->decode->n
+ n->h[label="Ya"]; n->failure[label="Tidak"];failure->input[constraint=false]
+ h->check
+ check->roi[label="Ya"];check->four[label="Tidak"];four->failure[label="Tidak",constraint=false]
+ four->direct[label="Ya"];direct->check2;check2->roi[label="Ya"];check2->failure[label="Tidak",constraint=false]
+ roi->out->end
+}
